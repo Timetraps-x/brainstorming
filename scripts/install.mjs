@@ -83,7 +83,7 @@ function fail(msg) { console.error(`error: ${msg}`); process.exit(1); }
 // ---------- helpers ----------
 const rows = [];
 const report = (host, item, status, p) => rows.push({ host, item, status, path: p });
-const act = (status) => (dryRun ? `would ${status}` : status);
+const act = (status) => (dryRun ? `would be ${status}` : status);
 const samePath = (a, b) => {
   const n = (p) => path.resolve(p).replace(/[\\/]+$/, '');
   return process.platform === 'win32' ? n(a).toLowerCase() === n(b).toLowerCase() : n(a) === n(b);
