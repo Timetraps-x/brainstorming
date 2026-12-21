@@ -1,0 +1,7 @@
+interface:
+  display_name: "Brainstorming"
+  short_description: "Explore, compare and develop engineering ideas"
+  default_prompt: "Use $brainstorming to explore options and tradeoffs before we commit."
+
+policy:
+  allow_implicit_invocation: true

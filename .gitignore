@@ -1,0 +1,10 @@
+# Installer state and local preview sessions
+.brainstorming-install.json
+.brainstorm/
+node_modules/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
