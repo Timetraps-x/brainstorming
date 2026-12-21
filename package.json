@@ -1,0 +1,38 @@
+{
+  "name": "brainstorming-skill",
+  "version": "1.1.0",
+  "description": "Engineering and product brainstorming skill with a read-only contributor subagent, installable into Claude Code, Codex and Antigravity with one command.",
+  "keywords": [
+    "agent-skill",
+    "claude-code",
+    "codex",
+    "antigravity",
+    "brainstorming",
+    "skill"
+  ],
+  "license": "MIT",
+  "author": "Timetraps-x",
+  "homepage": "https://github.com/Timetraps-x/brainstorming#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Timetraps-x/brainstorming.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Timetraps-x/brainstorming/issues"
+  },
+  "bin": {
+    "brainstorming-skill": "scripts/install.mjs"
+  },
+  "files": [
+    "SKILL.md",
+    "agents/",
+    "assets/",
+    "references/",
+    "scripts/",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}

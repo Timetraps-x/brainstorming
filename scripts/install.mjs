@@ -2,10 +2,12 @@
 // Deploy the brainstorming skill and its read-only contributor agent to
 // Claude Code, Codex and Antigravity from this single source repository.
 //
-//   node scripts/install.mjs [install|status|uninstall] [--hosts claude,codex,antigravity] [--dry-run]
+//   npx github:Timetraps-x/brainstorming [install|status|uninstall] [--hosts claude,codex,antigravity] [--dry-run]
+//   node scripts/install.mjs ...            (from a local clone)
 //
 // Requires Node.js 18+. Safe to rerun; only files created by this installer are
-// overwritten or removed, and an unmanaged existing skill is archived, never deleted.
+// overwritten or removed, an unmanaged existing skill is archived, never deleted,
+// and a git working copy at a target location is left untouched.
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -22,7 +24,8 @@ const HOME = os.homedir();
 const MARKER = `Managed by ${SKILL}/scripts/install.mjs; edit agents/contributor.md in the source repository, then rerun.`;
 const MANAGED_RE = /Managed by brainstorming\/scripts\/install\.(mjs|ps1)|Installed by brainstorming\/scripts\/install-agent\.ps1/;
 const SKILL_MARKER = '.brainstorming-install.json';
-const COPY_EXCLUDE = new Set(['.git', '.github', '.gitignore', '.gitattributes', '.brainstorm', 'node_modules', 'README.md', SKILL_MARKER]);
+const COPY_EXCLUDE = new Set(['.git', '.github', '.gitignore', '.gitattributes', '.brainstorm', 'node_modules', 'README.md', 'package.json', 'package-lock.json', SKILL_MARKER]);
+const NPX = 'npx github:Timetraps-x/brainstorming';
 const STAMP = (() => {
   const d = new Date(); const p = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
@@ -57,11 +60,13 @@ for (let i = 0; i < argv.length; i++) {
     const bad = hosts.filter((h) => !ALL_HOSTS.includes(h));
     if (!hosts.length || bad.length) fail(`--hosts accepts ${ALL_HOSTS.join(', ')}; got "${v}"`);
   } else if (a === '--help' || a === '-h') { usage(); process.exit(0); }
+  else if (a === '--version' || a === '-v') { console.log(readVersion()); process.exit(0); }
   else fail(`Unknown argument: ${a}`);
 }
 
 function usage() {
-  console.log(`Usage: node scripts/install.mjs [install|status|uninstall] [--hosts ${ALL_HOSTS.join(',')}] [--dry-run]
+  console.log(`Usage: ${NPX} [install|status|uninstall] [--hosts ${ALL_HOSTS.join(',')}] [--dry-run]
+       node scripts/install.mjs ...   (from a local clone)
 
   install    Deploy the skill and contributor agent (default)
   status     Show what is installed and whether it matches this source
@@ -87,6 +92,7 @@ const read = (p) => fs.readFileSync(p, 'utf8');
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const isManagedFile = (p) => fs.existsSync(p) && MANAGED_RE.test(read(p));
 const isManagedSkill = (dir) => fs.existsSync(path.join(dir, SKILL_MARKER));
+const isGitWorkingCopy = (dir) => fs.existsSync(path.join(dir, '.git'));
 
 // Hash of every deployable file (relative path + content), so status detects any drift, not just SKILL.md.
 function treeHash(dir) {
@@ -105,6 +111,7 @@ function treeHash(dir) {
 }
 
 function gitCommit() {
+  if (!isGitWorkingCopy(SOURCE)) return null;
   try { return execFileSync('git', ['-C', SOURCE, 'rev-parse', '--short', 'HEAD'], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); }
   catch { return null; }
 }
@@ -142,7 +149,7 @@ function generated(role) {
 }
 
 function readVersion() {
-  try { return read(path.join(SOURCE, 'VERSION')).trim() || '0.0.0'; } catch { return '0.0.0'; }
+  try { return JSON.parse(fs.readFileSync(path.join(SOURCE, 'package.json'), 'utf8')).version || '0.0.0'; } catch { return '0.0.0'; }
 }
 
 function writeManaged(host, item, p, content, { adoptByName = false } = {}) {
@@ -170,6 +177,8 @@ function archive(host, item, p, label) {
 
 function deploySkill(host, target) {
   if (samePath(target, SOURCE)) return report(host, 'skill', 'source (in place)', target);
+  // A developer clone at the target is the user's source of truth; never replace it.
+  if (isGitWorkingCopy(target)) return report(host, 'skill', 'kept (git working copy; pull + run its installer)', target);
   if (fs.existsSync(target)) {
     if (isManagedSkill(target)) { if (!dryRun) fs.rmSync(target, { recursive: true, force: true }); }
     else archive(host, 'previous skill', target, `${SKILL}-previous`);
@@ -181,7 +190,7 @@ function deploySkill(host, target) {
       fs.cpSync(path.join(SOURCE, entry), path.join(target, entry), { recursive: true });
     }
     fs.writeFileSync(path.join(target, SKILL_MARKER), JSON.stringify({
-      managed_by: `${SKILL}/scripts/install.mjs`, source: SOURCE, commit: gitCommit(),
+      managed_by: `${SKILL}/scripts/install.mjs`, source: SOURCE, version: readVersion(), commit: gitCommit(),
       skill_md_sha256: sha256(read(path.join(SOURCE, 'SKILL.md'))), tree_sha256: treeHash(SOURCE), installed_at: new Date().toISOString(),
     }, null, 2) + '\n');
   }
@@ -197,6 +206,7 @@ function removeManagedFile(host, item, p) {
 
 function removeManagedSkill(host, p) {
   if (samePath(p, SOURCE)) return report(host, 'skill', 'kept (source)', p);
+  if (isGitWorkingCopy(p)) return report(host, 'skill', 'kept (git working copy)', p);
   if (!fs.existsSync(p)) return report(host, 'skill', 'absent', p);
   if (!isManagedSkill(p)) return report(host, 'skill', 'kept (unmanaged)', p);
   if (!dryRun) fs.rmSync(p, { recursive: true, force: true });
@@ -209,11 +219,13 @@ function removeEmptyDirs(...dirs) {
 
 function skillStatus(host, p) {
   if (samePath(p, SOURCE)) return report(host, 'skill', 'source (in place)', p);
+  if (isGitWorkingCopy(p)) return report(host, 'skill', 'git working copy (developer source)', p);
   if (!fs.existsSync(path.join(p, 'SKILL.md'))) return report(host, 'skill', 'missing', p);
   if (!isManagedSkill(p)) return report(host, 'skill', 'unmanaged copy', p);
   const info = JSON.parse(read(path.join(p, SKILL_MARKER)));
   const drift = treeHash(p) !== treeHash(SOURCE);
-  report(host, 'skill', drift ? 'out of date (rerun install)' : `in sync${info.commit ? ` @ ${info.commit}` : ''}`, p);
+  const tag = info.commit || info.version;
+  report(host, 'skill', drift ? 'out of date (rerun install)' : `in sync${tag ? ` @ ${tag}` : ''}`, p);
 }
 
 function fileStatus(host, item, p, expected) {
@@ -277,7 +289,7 @@ if (command === 'install') {
 // ---------- output ----------
 const w = (k) => Math.max(k.length, ...rows.map((r) => r[k].length));
 const [wh, wi, ws] = [w('host'), w('item'), w('status')];
-console.log(`${command}${dryRun ? ' (dry run)' : ''} from ${SOURCE}${gitCommit() ? ` @ ${gitCommit()}` : ''}\n`);
+console.log(`brainstorming-skill ${readVersion()} — ${command}${dryRun ? ' (dry run)' : ''} from ${SOURCE}${gitCommit() ? ` @ ${gitCommit()}` : ''}\n`);
 console.log(`${'host'.padEnd(wh)}  ${'item'.padEnd(wi)}  ${'status'.padEnd(ws)}  path`);
 for (const r of rows) console.log(`${r.host.padEnd(wh)}  ${r.item.padEnd(wi)}  ${r.status.padEnd(ws)}  ${r.path}`);
 if (command === 'install' && !dryRun) console.log('\nStart a fresh session in each host to confirm the skill and the brainstorming-contributor agent are discovered.');
