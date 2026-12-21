@@ -67,4 +67,10 @@ Read the latest relevant checkpoint or supplied summary. Recover the current pur
 
 Answer an intermediate explanation or status question within the ongoing task and continue the broader result. Update the goal itself when the user cancels or replaces it. When required input is temporarily missing, preserve its effect and the point to resume; apply it when available and complete that dependent work.
 
-Shape carried information for its use: shared understanding, continuation checkpoint or handoff. Include the content and materials the next recipient actually needs to act.
+## Deposit durable records and resume across sessions
+
+- **Check existing deposits on entry**: when workspace access exists, inspect relevant project decision records, design docs, handoffs or checkpoints before starting fresh. Preserve confirmed baseline facts unless contradicted by evidence, and re-verify inherited handoff conclusions whose cited evidence only covers a narrower path.
+- **Trigger deposition**: deposit (or offer a ready-to-save record) when an accountable owner accepts a consequential choice, a requested design/plan/handoff completes, or multi-turn work pauses with open dependencies.
+- **Placement**: follow user instructions or established project directories first; otherwise use the host's artifact/plan directory and state the path clearly. Confirm before unprompted writes inside a repository.
+
+Shape carried information for its use: shared understanding ([state](../../assets/templates/brainstorm-state.md)), continuation ([checkpoint](../../assets/templates/checkpoint.md)), choice ([decision](../../assets/templates/decision-forks.md)), deliverable ([deliverable](../../assets/templates/artifact-deliverable.md)) or [handoff](../../assets/templates/handoff.md). Include the content and materials the next recipient actually needs to act.

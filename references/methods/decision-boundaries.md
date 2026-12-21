@@ -24,7 +24,7 @@ Identify defaults, explicit choices, derived values and validation constraints. 
 
 Preserve deliberate edits across reloads according to the established ownership and persistence rules, and apply defaults at the defined initialization points. A user choice may override a default while remaining subject to server validation. Historical records may need the applicable rule version or resolved value at the relevant time.
 
-Express an understandable precedence and timing rule. Choose the implementation from the evaluation and maintenance requirements, reusing a conditional or shared resolver when it enforces the required precedence.
+Express an understandable precedence and timing rule, and explicitly identify **who owns conflict precedence** when multiple rule dimensions (such as actor role, lifecycle state, import provenance and customer tier) disagree. Choose the implementation from the evaluation and maintenance requirements, reusing a conditional or shared resolver when it enforces the required precedence.
 
 ## Execution and observable completion
 

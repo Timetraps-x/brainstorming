@@ -12,7 +12,7 @@ Use this guidance when experience, meaning, candidate feedback or a choice needs
 | Form a decision | A user-owned tradeoff expressed as a concrete choice | The accepted direction, rationale and scope |
 | Refine and deliver | Feedback on actual content or a newly exposed business choice | The affected parts of the result and its acceptance scenarios |
 
-Use ordinary conversation for open experience, explanation and feedback. Use the host's structured question tool ([host capabilities](../hosts.md)) when its structured choices help resolve a decision or missing information under the host tool's contract. Invite feedback on something developed enough to understand.
+Use ordinary conversation for open experience, explanation and feedback. Call the host's structured question tool ([host capabilities](../hosts.md)) **only when** a user-owned choice or missing user-held closure fact (for example, an established role's owner name, deadline or overdue default action) blocks the current route **and** options can be faithfully bounded into **2–4** mutually distinct choices. Do **not** call it for advice-only prompts, unknown option boundaries (use concise plain text without fake choices), verification or escalation routes, or anchored artifact captures. Invite feedback on something developed enough to understand.
 
 ## Prepare the consequential question
 
@@ -20,7 +20,7 @@ Recover prior answers and accepted decisions. Inspect facts available in the sup
 
 For a question about reality, help the user report what actually happens. For future behavior, develop comparable mechanisms and explain a recommendation. When a decisive fact is still missing, show the conditional situations and how they change the choice.
 
-Combine independent questions when they are easy to answer together. Separate them when an answer changes the meaning or relevance of the next question. Let the work determine the number of rounds.
+Ask at most **one** high-information question per turn when blocked; do **not** echo the structured option list verbatim in prose or narrate calling the tool. Combine independent sub-questions only when they are trivial to answer together, and separate questions when one answer changes the next.
 
 ## Represent facts and choices faithfully
 
@@ -61,15 +61,7 @@ The recommendation follows the stated goal of assignment-bounded access. Reasses
 
 ## Apply the contribution before moving on
 
-Identify what the response supplies: a reported fact, correction, preference, new candidate, accepted choice or authorization. Apply the resolved part and preserve its status. Keep a proposed mechanism open for comparison until accepted when the choice belongs to the user.
-
-Follow the consequential dependencies. A fact can change the working frame and candidate value; a choice can change permissions, state transitions, history, interfaces, consumer behavior and acceptance scenarios. Update the relevant content, retire the resolved question, and preserve compatible decisions and the original result owed.
-
-For example, an initial proposal permits edits while approval is pending. The user clarifies that a submitted application stays immutable and corrections are submitted afterward. Preserve the submitted version, relate corrections to it, and identify the version acted on by the reviewer. Inspect whether an existing revision mechanism supplies this behavior, then carry the finding into the design.
-
-If the user chooses that an outgoing supervisor retains read access while the incoming supervisor controls edits, apply it to current grants, page actions and server checks. Walk through a page opened before handover and submitted afterward: the submit-time authority determines whether the change is accepted. Preserve original attribution separately from current editing authority.
-
-For an incomplete answer, use what it resolves and identify the remaining dependency and its effect. Develop or investigate the affected part, asking a further question when an unresolved user-owned choice becomes necessary. Settle ordinary implementation choices through existing authority and evidence.
+Identify what the response supplies (reported fact, correction, preference, candidate, accepted choice or authorization), apply it via [continuity](continuity.md), retire the resolved question, and resume the result owed. For example, if a user clarifies that a submitted application stays immutable with corrections submitted afterward, or that an outgoing supervisor keeps read access while the incoming supervisor controls edits, propagate that rule across current grants, page actions, submit-time server checks, history and acceptance checks. Settle ordinary implementation choices through existing authority and evidence.
 
 ## Keep collaboration moving
 

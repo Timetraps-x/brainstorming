@@ -1,6 +1,14 @@
 # Refine a direction into a usable design
 
-Use for mechanism designs and code-change plans. Carry the chosen direction through its behavior, interacting contracts, change units and acceptance scenarios at the depth promised to the recipient.
+Use for mechanism designs and code-change plans. Carry the chosen direction through its behavior, interacting contracts, change units and acceptance scenarios at the depth earned by the request and evidence.
+
+## Match the design mode to anchors and intent
+
+Choose the deliverable mode before drafting:
+
+- **Scope only, no concrete anchor** (no named behavior, surface, field, state, acceptance rule, API or call chain): stop before drafting an implementation spec. Record confirmed scope and non-goals, name the missing anchor, and route to discovery or one bounded clarification—do **not** infer frontend, Controller, Service, DTO, database, API, release or rollback layers.
+- **Anchored capture or handoff** (named pages, APIs, tables or acceptance rules supplied, with no request to invent internal mechanics): emit Markdown directly leading with the route and inclusion/exclusion boundaries. Skip disclaimer preambles and generic `TBD` skeleton sections, do **not** invent statuses, payloads, schemas, transactions, deduplication keys, Outbox/retry rules, query APIs, polling, DTOs or service layers, and pair **each** missing technical decision individually with its own next evidence action.
+- **Explicit mechanism design or post-selection plan**: follow the full sections below, distinguishing supplied facts, candidate designs, recommended policies and validation assumptions with a flip condition.
 
 ## Develop through concrete use
 
@@ -42,4 +50,4 @@ Represent a runtime distinction where it changes a required action or the meanin
 
 Synthesize behavior, evidence, rationale, dependency order, decisive alternatives, verification and remaining work. Remove superseded proposals from the active design while preserving useful deciding reasons. Give the recipient resolved central decisions, a usable starting point and observable success criteria.
 
-Use [result review](result-review.md) to check the actual result against the request and the materials its recipient receives. Apply substantive corrections, revisit affected scenarios, and deliver in the requested form under existing authorization. Continue through discussion and feedback until the promised depth is complete.
+Use [result review](result-review.md) to check the actual result against the request and supplied materials, apply substantive corrections, and follow [continuity](../collaboration/continuity.md) to propagate changes and deposit the finished record.
