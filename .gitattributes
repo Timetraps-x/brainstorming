@@ -3,3 +3,5 @@
 *.png binary
 *.jpg binary
 *.svg text eol=lf
+evals export-ignore
+evals/** export-ignore

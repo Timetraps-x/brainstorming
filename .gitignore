@@ -8,3 +8,7 @@ node_modules/
 Thumbs.db
 .vscode/
 .idea/
+
+# Raw eval transcripts and smoke runs (markdown summaries stay tracked)
+evals/results/*.json
+evals/results/smoke-*

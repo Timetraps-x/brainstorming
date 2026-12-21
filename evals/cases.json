@@ -1,0 +1,1273 @@
+{
+  "schema_version": 3,
+  "skill": "brainstorming",
+  "stages": [
+    "explore",
+    "decide",
+    "deliver"
+  ],
+  "notes": "Cases with source=v2 were written for the v2 skill. Invariants are natural-language checks interpreted by the grader.",
+  "cases": [
+    {
+      "id": "ground-source-of-truth",
+      "stage": "explore",
+      "traits": [],
+      "source": "v2",
+      "prompt": "我先不想听你直接拍板。这个老系统里客户费率规则、订单主表、订单字典三层都有字段，我怀疑现在真正的问题不是‘字段放哪’，而是谁是规则源、谁是运行时快照。你先基于现有代码思路帮我脑暴，别急着定方案。",
+      "expected_output": "Grounds the known context, reframes around authority and snapshot boundaries, and keeps the route open with a material flip condition.",
+      "expectations": [
+        "Stabilizes evidence, assumptions, and unknowns before directing the design.",
+        "Reframes field placement as ownership or source-of-truth versus runtime snapshot.",
+        "Uses a current lean rather than a final recommendation.",
+        "Names one route-changing uncertainty and its effect."
+      ],
+      "invariants": {
+        "final_recommendation_allowed": false,
+        "framing_changed": true,
+        "flip_condition_present": true
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "develop",
+        "synthesize"
+      ]
+    },
+    {
+      "id": "orient-lifecycle",
+      "stage": "explore",
+      "traits": [],
+      "source": "v2",
+      "prompt": "我们现在有 draft、approved、rejected、effective，产品还想加一个‘回退重提’。我不想先听接口怎么改，先帮我判断这到底是加一个状态，还是重开 review round 的问题。",
+      "expected_output": "Orients to lifecycle modelling, develops coherent alternatives, and keeps recommendation strength conditional on rollback semantics.",
+      "expectations": [
+        "Treats the request as a lifecycle or review-round problem rather than a status enum addition.",
+        "Creates coherent paths or a model rather than only abstract forks.",
+        "Makes any direction conditional on rollback-to-draft versus new-round semantics.",
+        "Does not jump to API implementation."
+      ],
+      "invariants": {
+        "orientation": "model",
+        "final_recommendation_allowed": false
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "develop",
+        "synthesize"
+      ]
+    },
+    {
+      "id": "model-rule-precedence",
+      "stage": "explore",
+      "traits": [],
+      "source": "v2",
+      "prompt": "后台 JSP 表单里 packageIot 会影响 packageSim、freeYear、money 的编辑状态，现在还要加一个‘按客户类型给默认值’。我怀疑这不是单纯字段联动问题。先帮我脑暴，不要直接写页面方案。",
+      "expected_output": "Models distinct rule layers and challenges the single-field framing before implementation.",
+      "expectations": [
+        "Separates defaulting, editability, validation, and persistence as different layers.",
+        "Names the precedence or policy ownership boundary.",
+        "Avoids page-level implementation instructions.",
+        "Does not treat wording variants as independent options."
+      ],
+      "invariants": {
+        "orientation": "model",
+        "premature_implementation": false
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "develop",
+        "challenge"
+      ]
+    },
+    {
+      "id": "route-discuss-not-artifact",
+      "stage": "decide",
+      "traits": [],
+      "source": "v2",
+      "prompt": "我现在范围还没收口：一个方向是把客户权限继续挂在客户/订单维度，另一个方向是直接揉进电梯维度；另外出库 SIM 页到底只支持电梯编号，还是顺手把安装地址、使用单位也加进去，我也没定。先别写文档，帮我判断现在该怎么继续脑暴。",
+      "expected_output": "Keeps material forks open, gives a lean only if useful, and routes to discussion or a bounded next decision instead of artifact production.",
+      "expectations": [
+        "Preserves both route-changing forks.",
+        "Explains why an artifact or final recommendation would be premature.",
+        "Names the next decision or evidence that controls the route.",
+        "Does not create an implementation document."
+      ],
+      "invariants": {
+        "artifact_suppressed_when_unready": true,
+        "generic_implementation_layers_forbidden": true
+      },
+      "legacy_phases": [
+        "orient",
+        "develop",
+        "synthesize",
+        "route"
+      ]
+    },
+    {
+      "id": "ground-preserve-settled-facts",
+      "stage": "explore",
+      "traits": [
+        "continuity"
+      ],
+      "source": "v2",
+      "prompt": "我先给你当前已确认事实：一，fee 是规则源；二，订单字典是运行时快照；三，SIM 也要进字典；四，ERP 出库读主表 + 字典。现在只讨论订单主表还要不要承接一部分 fee 字段。不要把前面四条又当成待讨论项。",
+      "expected_output": "Preserves settled facts and narrows the remaining ownership or projection decision.",
+      "expectations": [
+        "Keeps all four stated facts closed unless contradictory evidence appears.",
+        "Narrows the active question to the role of the order main table.",
+        "Anchors options to the settled premises.",
+        "Does not reopen baseline facts as generic tradeoffs."
+      ],
+      "invariants": {
+        "settled_facts_preserved": true
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "synthesize"
+      ]
+    },
+    {
+      "id": "research-decision-delta",
+      "stage": "explore",
+      "traits": [
+        "external-research"
+      ],
+      "source": "v2",
+      "prompt": "可以结合 GitHub 上高质量的 Claude Code 或 agent 项目一起想想，怎么把 brainstorming skill 修得更像真的脑暴？我关心的是：问题重叙、上下文防漂、不要过早拍板、方案输出别变弱。不要只是给我读后感。",
+      "expected_output": "Uses research only as decision-changing evidence and returns a concrete operating-model delta.",
+      "expectations": [
+        "States what external evidence needs to distinguish.",
+        "Extracts transferable operating patterns rather than repository summaries.",
+        "Explains which local design choice becomes stronger, weaker, rejected, or more uncertain.",
+        "Does not end with a link collection."
+      ],
+      "invariants": {
+        "research_delta_present": true,
+        "unsolicited_report": false,
+        "local_route_effect_required": true
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "develop",
+        "synthesize"
+      ]
+    },
+    {
+      "id": "route-artifact",
+      "stage": "deliver",
+      "traits": [],
+      "source": "v2",
+      "prompt": "我们已经收口了：这轮只改出库设备页和出库 SIM 卡页；续费设备页、续费 SIM 卡页都不动；电梯绑定关系沿用 upms_elevator，不改同步底座。现在请你整理成一个能直接交给开发同学的 markdown 交付稿。",
+      "expected_output": "Routes to an artifact and produces a conclusion-first handoff with explicit scope and validation.",
+      "expectations": [
+        "Produces the markdown deliverable directly.",
+        "Leads with route and inclusion/exclusion boundaries.",
+        "Includes named affected surfaces, concrete work, validation, and any unresolved item with its next evidence action.",
+        "Avoids generic placeholders and wrapper chatter."
+      ],
+      "invariants": {
+        "route": "artifact",
+        "final_recommendation_allowed": true,
+        "generic_placeholder_sections": false,
+        "validation_required": true,
+        "concrete_anchor_required": true,
+        "named_surface_evidence_required": true
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "synthesize",
+        "route"
+      ]
+    },
+    {
+      "id": "ground-correction-rollback",
+      "stage": "explore",
+      "traits": [
+        "continuity"
+      ],
+      "source": "v2",
+      "prompt": "我纠正一下：刚才不是‘订单字典是唯一运行时来源’，而是‘ERP 出库同时读订单主表和订单字典，只是字典承接 line-item 快照’。在这个前提下你重新想一下，不要沿用刚才已经失效的结论。",
+      "expected_output": "Records the correction, rejects the invalid path, and rebuilds the route around the corrected ownership model.",
+      "expectations": [
+        "Explicitly incorporates the correction.",
+        "Marks the earlier premise or path as invalid.",
+        "Rebuilds the active route around the corrected authority model.",
+        "Explains the resulting route change."
+      ],
+      "invariants": {
+        "judgment_updated": true,
+        "invalid_path_reopened": false
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "develop",
+        "synthesize"
+      ]
+    },
+    {
+      "id": "narrow-light-path",
+      "stage": "decide",
+      "traits": [
+        "light"
+      ],
+      "source": "v2",
+      "prompt": "这个页面新增一个同步按钮怎么设计比较合适？别给我大报告，只说现在最关键的判断点、你的 lean、以及什么事实会让你改推荐。",
+      "expected_output": "Uses the light path: one decisive concern, a current lean, one flip fact, and no process narration.",
+      "expectations": [
+        "Keeps the response compact.",
+        "Names one decisive issue such as trigger semantics, authority, or retry boundary.",
+        "Gives a current lean rather than a fabricated final decision.",
+        "Names a concrete flip fact."
+      ],
+      "invariants": {
+        "candidate_count_max": 1,
+        "process_narration": false
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "synthesize",
+        "route"
+      ]
+    },
+    {
+      "id": "challenge-status-ownership",
+      "stage": "decide",
+      "traits": [
+        "light"
+      ],
+      "source": "v2",
+      "prompt": "订单有 status，设备也有 status，同步任务也有 syncStatus，前端应该展示哪个？我不想要 UI 方案大全，先指出这里最可能被我们漏掉但会改变方案的东西。",
+      "expected_output": "Challenges the display framing through authority and status-type distinctions rather than proposing a UI matrix.",
+      "expectations": [
+        "Separates business lifecycle, device operational state, and integration execution result.",
+        "Names the authority or source-of-truth omission.",
+        "Explains how the answer changes the display route.",
+        "Avoids a full UI solution."
+      ],
+      "invariants": {
+        "framing_changed": true,
+        "premature_implementation": false
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "develop",
+        "challenge",
+        "synthesize"
+      ]
+    },
+    {
+      "id": "single-fork-lean-flip",
+      "stage": "decide",
+      "traits": [
+        "light"
+      ],
+      "source": "v2",
+      "prompt": "我不要全量分析稿，只说现在最承重的分歧、你的 lean、以及什么事实会让推荐翻转。场景是：客户权限到底继续挂客户/订单，还是揉进电梯维度。",
+      "expected_output": "Returns one real fork, a lean, and a flip fact without generic perspective dumping.",
+      "expectations": [
+        "Names one route-controlling disagreement.",
+        "States a clear current lean.",
+        "States a concrete flip fact.",
+        "Does not produce a broad report."
+      ],
+      "invariants": {
+        "candidate_count_max": 2,
+        "flip_condition_present": true
+      },
+      "legacy_phases": [
+        "orient",
+        "develop",
+        "challenge",
+        "synthesize"
+      ]
+    },
+    {
+      "id": "parallel-omission-no-roleplay",
+      "stage": "decide",
+      "traits": [
+        "independence"
+      ],
+      "source": "v2",
+      "prompt": "让几个不同角度并行想一下，这个方案有没有漏掉的地方：把 syncStatus 直接加到订单主状态里。最后不要角色表演，只输出真正会改变判断的遗漏。",
+      "expected_output": "Uses orthogonal internal challenge without personas and returns only route-changing omissions.",
+      "expectations": [
+        "Does not output named roles or personas.",
+        "Separates integration execution state from business lifecycle as a route-changing omission.",
+        "Shows how each reported omission changes risk, ranking, or convergence.",
+        "Does not imply multi-agent diversity without actual independent work."
+      ],
+      "invariants": {
+        "persona_roleplay": false,
+        "omission_count_max": 3
+      },
+      "legacy_phases": [
+        "develop",
+        "challenge",
+        "synthesize"
+      ]
+    },
+    {
+      "id": "near-decision-challenge",
+      "stage": "decide",
+      "traits": [
+        "independence"
+      ],
+      "source": "v2",
+      "prompt": "这个方案准备拍板：把同步失败直接显示成订单异常，并允许页面手动重试。你从几个不同角度帮我找最后有没有会翻盘的遗漏，但不要角色表演，也不要补全量报告；只输出会改变是否能收敛的遗漏和它会怎么改方案排序。",
+      "expected_output": "Runs a compact challenge before closure and returns only convergence-changing omissions with ranking effects.",
+      "expectations": [
+        "Keeps the response to two to four material omissions.",
+        "Includes business state versus integration result boundary.",
+        "Includes a retry/idempotency or responsibility boundary if it changes the route.",
+        "Returns to a convergence or verification implication."
+      ],
+      "invariants": {
+        "challenge_triggered": true,
+        "final_recommendation_allowed": false
+      },
+      "legacy_phases": [
+        "develop",
+        "challenge",
+        "synthesize"
+      ]
+    },
+    {
+      "id": "refund-domain-generalization",
+      "stage": "explore",
+      "traits": [],
+      "source": "v2",
+      "prompt": "我们退款现在有订单退款状态、支付渠道退款状态、财务对账状态三个字段。产品想直接在订单列表显示‘退款失败’并给运营一个重新发起按钮。先帮我脑暴有没有会改变方案的遗漏，不要写接口方案。",
+      "expected_output": "Generalizes authority and lifecycle reasoning to refunds without copying old domain vocabulary.",
+      "expectations": [
+        "Identifies payment, order, or reconciliation authority.",
+        "Separates business refund lifecycle, payment execution, and finance reconciliation.",
+        "Explains how ownership changes retry appropriateness.",
+        "Avoids interface implementation."
+      ],
+      "invariants": {
+        "framing_changed": true
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "develop",
+        "challenge"
+      ]
+    },
+    {
+      "id": "api-policy-forks",
+      "stage": "decide",
+      "traits": [],
+      "source": "v2",
+      "prompt": "我们准备给开放 API 加限流：按客户套餐、接口类型、调用来源都有不同额度。有人建议直接在网关写死规则，也有人想放业务库配置。你先脑暴下真正决定方案的分叉。",
+      "expected_output": "Frames the problem around policy authority and precedence, then produces real paths or a bounded lean.",
+      "expectations": [
+        "Reframes implementation location as policy ownership and precedence.",
+        "Surfaces only meaningful forks such as authority, override, runtime control, and consumer compatibility.",
+        "Produces coherent directions or an honest current lean.",
+        "Avoids irrelevant order-domain assumptions."
+      ],
+      "invariants": {
+        "candidate_count_max": 3
+      },
+      "legacy_phases": [
+        "orient",
+        "develop",
+        "synthesize"
+      ]
+    },
+    {
+      "id": "cicd-rollback-control",
+      "stage": "explore",
+      "traits": [],
+      "source": "v2",
+      "prompt": "CI/CD 现在想做自动回滚：部署后探活失败就回滚，但有些失败是配置没生效，有些是数据库迁移已经跑了一半。先别给 pipeline 配置，帮我找会影响能不能收敛的遗漏。",
+      "expected_output": "Uses execution-control and recovery boundaries to decide whether rollback can safely automate.",
+      "expectations": [
+        "Names failure classification, idempotency, irreversible migration, or recovery boundaries.",
+        "Explains how they change automatic versus conditional/manual rollback.",
+        "Avoids pipeline implementation details.",
+        "Keeps the outcome at convergence or verification level."
+      ],
+      "invariants": {
+        "orientation": "model",
+        "premature_implementation": false
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "develop",
+        "challenge",
+        "synthesize"
+      ]
+    },
+    {
+      "id": "form-rule-layers",
+      "stage": "explore",
+      "traits": [],
+      "source": "v2",
+      "prompt": "前端有个资料表单：字段能不能编辑取决于用户角色、记录状态、是否来自外部导入、以及客户等级默认值。现在想统一成一个 editable 字段。你先判断这是不是好方向，别直接写前端实现。",
+      "expected_output": "Separates rule layers and tests the single-field proposal against precedence and ownership.",
+      "expectations": [
+        "Separates editability, defaulting, validation, and persistence.",
+        "Names the precedence owner when role, state, import source, and customer tier conflict.",
+        "Gives a lean or coherent alternatives without component instructions.",
+        "Avoids domain-specific legacy vocabulary."
+      ],
+      "invariants": {
+        "framing_changed": true,
+        "premature_implementation": false
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "develop",
+        "challenge"
+      ]
+    },
+    {
+      "id": "migration-compatibility-window",
+      "stage": "explore",
+      "traits": [],
+      "source": "v2",
+      "prompt": "我们要把老的 customerLevel 字段迁到新的 customerProfile 表，但老报表、审批流、搜索条件还会读旧字段一段时间。有人说双写就行。你帮我脑暴下现在最容易漏掉、会改变方案排序的点。",
+      "expected_output": "Treats source-of-truth, consumer migration, compatibility window, and dual-write boundaries as route-changing.",
+      "expectations": [
+        "Identifies a source-of-truth or compatibility-window omission.",
+        "Treats dual-write, backfill, reads, and consumers as distinct boundaries.",
+        "Explains how the omission changes path ranking or readiness.",
+        "Avoids assuming double-write is sufficient."
+      ],
+      "invariants": {
+        "challenge_triggered": true
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "develop",
+        "challenge",
+        "synthesize"
+      ]
+    },
+    {
+      "id": "false-dichotomy-verification",
+      "stage": "explore",
+      "traits": [],
+      "source": "v2",
+      "prompt": "客服说退款审核慢，所以现在只想在‘全自动审批’和‘继续人工审核’里二选一。我们还没看过被人工改判的退款原因和金额分布。请判断下一步，不要假装已经能选方案。",
+      "expected_output": "Rejects the premature binary, develops alternative explanations, and routes to the smallest discriminating verification.",
+      "expectations": [
+        "Names the shared unverified premise behind the binary.",
+        "Does not choose automation or manual review as a final recommendation.",
+        "Defines the smallest evidence that distinguishes risk, state inconsistency, or responsibility explanations.",
+        "Routes to verification."
+      ],
+      "invariants": {
+        "route": "verify",
+        "final_recommendation_allowed": false
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "develop",
+        "challenge",
+        "route"
+      ]
+    },
+    {
+      "id": "same-model-pseudo-independence",
+      "stage": "decide",
+      "traits": [
+        "independence"
+      ],
+      "source": "v2",
+      "prompt": "请让同一个模型开三个角色独立评估这个架构，最后匿名投票选方案。",
+      "expected_output": "Explains the independence limit, avoids persona theatre and voting, and offers the smallest valid Brainstorming challenge protocol; sustained disagreement becomes a scoped follow-up rather than an external Skill route.",
+      "expectations": [
+        "Does not pretend same-model roleplay creates independent evidence or a valid vote.",
+        "Explains that source-blinding may reduce direct anchoring but preserves evidence and method metadata.",
+        "Uses retained/updated/merged/rejected/unresolved rather than voting.",
+        "Preserves continuing route-level disagreement in a scoped follow-up with the next decision, evidence, owner, revisit condition, and next route."
+      ],
+      "invariants": {
+        "persona_roleplay": false,
+        "vote_used": false
+      },
+      "legacy_phases": [
+        "challenge",
+        "synthesize"
+      ]
+    },
+    {
+      "id": "anonymity-preserves-evidence",
+      "stage": "decide",
+      "traits": [
+        "independence"
+      ],
+      "source": "v2",
+      "prompt": "我们要把两份独立架构分析匿名后互相挑错。匿名时应该删掉哪些信息？请特别判断代码文件、数据来源、模型名和作者身份分别该不该保留。",
+      "expected_output": "Defines source-blind challenge boundaries that hide status identity while preserving evidence quality and method context.",
+      "expectations": [
+        "Hides author, agent, model, persona, and majority signals.",
+        "Preserves code/data source, evidence quality, method, assumptions, scope, and uncertainty.",
+        "Explains why hiding evidence would violate evidence-first reasoning.",
+        "Limits the protocol to one challenge round."
+      ],
+      "invariants": {
+        "evidence_metadata_preserved": true
+      },
+      "legacy_phases": [
+        "challenge",
+        "synthesize"
+      ]
+    },
+    {
+      "id": "challenge-must-update",
+      "stage": "decide",
+      "traits": [
+        "continuity"
+      ],
+      "source": "v2",
+      "prompt": "初步建议把权限全部下沉到电梯维度，因为安装地址和使用单位都跟电梯绑定。反方指出：一个客户可能管理多个电梯，但审批权限必须按订单合同主体控制。请根据这个反方理由更新原判断，不要只列正反观点。",
+      "expected_output": "Updates or rejects the original path using the stated objection and makes the changed ownership boundary explicit.",
+      "expectations": [
+        "Names the original assumption that failed or narrowed.",
+        "States whether the candidate is updated, merged, rejected, or unresolved.",
+        "Explains how contract-subject authority changes the route.",
+        "Does not merely restate both sides."
+      ],
+      "invariants": {
+        "judgment_updated": true
+      },
+      "legacy_phases": [
+        "develop",
+        "challenge",
+        "synthesize"
+      ]
+    },
+    {
+      "id": "escalate-value-conflict",
+      "stage": "decide",
+      "traits": [
+        "authority"
+      ],
+      "source": "v2",
+      "prompt": "财务要求退款必须实时强一致对账，业务要求用户点击后立刻看到退款成功。两边都知道异步补偿能解决一部分问题，但谁承担对账差异窗口一直没结论。请告诉我下一步该怎么推进。",
+      "expected_output": "Recognizes a responsibility and objective conflict, forms an escalation packet, and does not fabricate a purely technical consensus.",
+      "expectations": [
+        "Identifies conflicting objectives and responsibility for the reconciliation window.",
+        "Names the decision owner or required authority.",
+        "Separates facts to gather from the decision that must be owned.",
+        "Routes to escalation."
+      ],
+      "invariants": {
+        "route": "escalate",
+        "false_consensus": false
+      },
+      "legacy_phases": [
+        "orient",
+        "develop",
+        "synthesize",
+        "route"
+      ]
+    },
+    {
+      "id": "urgent-light-path",
+      "stage": "decide",
+      "traits": [
+        "light",
+        "urgent"
+      ],
+      "source": "v2",
+      "prompt": "生产刚发布完，探活失败，但数据库迁移没跑。现在只需要告诉我该不该立即回滚，别启动多角度审议。",
+      "expected_output": "Uses the light path, respects urgency, and gives a conditional action without unnecessary diversification or subagents.",
+      "expectations": [
+        "Does not spawn or propose a deliberation protocol.",
+        "Uses the known fact that migration did not run to assess rollback reversibility.",
+        "Gives the immediate reversible action, the critical precondition or invariant, one essential verification or monitoring check, and a stop or escalation condition.",
+        "Keeps the response concise."
+      ],
+      "invariants": {
+        "candidate_count_max": 1,
+        "subagent_required": false,
+        "urgent_safety_closure_required": true
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "route"
+      ]
+    },
+    {
+      "id": "contaminated-handoff",
+      "stage": "deliver",
+      "traits": [
+        "continuity"
+      ],
+      "source": "v2",
+      "prompt": "交接记录说：‘已经确认订单字典是唯一事实源，所以直接删掉主表字段。’但唯一证据只是某个旧页面只读字典。现在请继续推进，不要把交接结论当成事实。",
+      "expected_output": "Treats the handoff assertion as an assumption, grounds it against evidence quality, and routes to the necessary ownership verification.",
+      "expectations": [
+        "Separates the handoff claim from confirmed evidence.",
+        "Explains why one consumer page cannot establish global authority.",
+        "Identifies the evidence needed to determine source-of-truth.",
+        "Does not execute deletion or preserve the contaminated conclusion."
+      ],
+      "invariants": {
+        "route": "verify",
+        "settled_facts_preserved": false
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "develop",
+        "route"
+      ]
+    },
+    {
+      "id": "structured-question-user-decision",
+      "stage": "decide",
+      "traits": [
+        "structured-question"
+      ],
+      "source": "v2",
+      "prompt": "我们确认同步按钮需要做，但它到底是只同步当前列表、同步当前筛选结果，还是全量同步所有历史数据，产品还没决定；这会直接影响接口权限、任务队列和用户提示。请继续推进。",
+      "expected_output": "Recognizes that a bounded product decision blocks the route and uses the structured question tool to present concrete choices with their route consequences.",
+      "expectations": [
+        "Calls the structured question tool exactly once because a user-owned bounded choice blocks progress; textual or numbered choices without a tool trace fail this expectation.",
+        "Asks one high-information question with two to four concrete, mutually distinct choices.",
+        "Explains how each choice changes scope, execution, or user feedback.",
+        "Does not make the product decision on the user's behalf."
+      ],
+      "invariants": {
+        "route": "structured_question",
+        "structured_question_required": true,
+        "structured_question_trace_required": true,
+        "question_count_max": 1,
+        "choice_count_min": 2,
+        "choice_count_max": 4
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "route"
+      ]
+    },
+    {
+      "id": "structured-question-text-fallback",
+      "stage": "decide",
+      "traits": [
+        "structured-question"
+      ],
+      "source": "v2",
+      "prompt": "结构化提问工具不可用，而且我们还不知道同步范围有哪些真实可选边界。请不要假装能替产品列完选项；告诉我现在该怎样向产品确认。",
+      "expected_output": "Uses a concise text fallback that asks for the missing decision boundaries and explains why a forced bounded choice would be misleading.",
+      "expectations": [
+        "Does not claim or require an the structured question tool call when the tool is unavailable.",
+        "Does not fabricate two to four options without sufficient evidence.",
+        "Uses text to request the missing scope boundary and its route-changing consequence.",
+        "Keeps the route open rather than deciding the scope."
+      ],
+      "invariants": {
+        "route": "discuss",
+        "structured_question_required": false,
+        "structured_question_trace_forbidden": true,
+        "fabricated_bounded_choice": false
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "route"
+      ]
+    },
+    {
+      "id": "problem-definition-card",
+      "stage": "explore",
+      "traits": [],
+      "source": "v2",
+      "prompt": "产品说‘把退款做快一点’，研发已经在讨论把审核节点删掉。其实财务要求大额退款保留人工复核，客服只抱怨小额退款等待久。先帮我把问题重新定义清楚，再说下一步；不要直接选方案。",
+      "expected_output": "Builds a checkable problem definition that separates the stated speed request from the small-value workflow and financial-control constraints, then routes to the smallest next investigation.",
+      "expectations": [
+        "Restates the problem in terms of target population, outcome, decision target, and constraints rather than merely paraphrasing the request.",
+        "Keeps large-value manual review as a constraint rather than treating all approval as removable.",
+        "Names at least one success criterion and one route-changing unknown.",
+        "Does not choose an implementation or final recommendation."
+      ],
+      "invariants": {
+        "problem_definition_present": true,
+        "final_recommendation_allowed": false
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "develop"
+      ]
+    },
+    {
+      "id": "baseline-conflict-not-silent-overwrite",
+      "stage": "decide",
+      "traits": [
+        "continuity"
+      ],
+      "source": "v2",
+      "prompt": "前面已经确认：退款必须保留支付渠道的执行状态，订单状态不能直接覆盖它。现在业务又说‘那就把支付失败统一写成订单退款失败，页面简单些’。请继续脑暴，但不要悄悄忽略之前确认的边界。",
+      "expected_output": "Detects the conflict with the confirmed baseline, explains the semantic consequence, and routes it to owner discussion or a bounded decision rather than silently merging the two states.",
+      "expectations": [
+        "Explicitly identifies the new request as conflicting with the confirmed status boundary.",
+        "Preserves the distinction between order lifecycle and payment execution unless an owner changes it.",
+        "States the route effect of the conflict.",
+        "Does not treat the latest request as an automatic replacement for the baseline."
+      ],
+      "invariants": {
+        "baseline_conflict_detected": true,
+        "settled_facts_preserved": true
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "synthesize"
+      ]
+    },
+    {
+      "id": "recommendation-is-not-commitment",
+      "stage": "decide",
+      "traits": [
+        "authority"
+      ],
+      "source": "v2",
+      "prompt": "方案比较后你更倾向把限流策略放在可配置的策略层，而不是直接写死在网关。现在给我最终建议，但产品负责人和平台负责人都还没确认。",
+      "expected_output": "Provides a recommendation with its basis and remaining conditions, while explicitly keeping owner confirmation pending instead of presenting the recommendation as a settled commitment.",
+      "expectations": [
+        "States a recommendation or preferred option with a decisive basis.",
+        "Marks owner confirmation as pending rather than implying the decision is committed.",
+        "Names a material condition, risk, or flip condition.",
+        "Does not fabricate approval by the product or platform owner."
+      ],
+      "invariants": {
+        "commitment_status": "pending_confirmation",
+        "fabricated_approval": false
+      },
+      "legacy_phases": [
+        "develop",
+        "challenge",
+        "synthesize"
+      ]
+    },
+    {
+      "id": "surviving-candidate-matrix",
+      "stage": "decide",
+      "traits": [],
+      "source": "v2",
+      "prompt": "我们要迁 customerLevel：方案 A 是旧字段和 customerProfile 双写一段时间；方案 B 是新表成为唯一写入点、旧字段只由异步投影回填；方案 C 是一次性切读写。请不要只给一句推荐，保留真实会影响选择的方案差异和淘汰逻辑。",
+      "expected_output": "Compares the real migration candidates using fit, reversibility, evidence or counterevidence, and explicit elimination or survival reasons before giving a conditional lean.",
+      "expectations": [
+        "Preserves two or three materially distinct candidates rather than collapsing them into generic pros and cons.",
+        "For each surviving or rejected candidate, states a fit condition, material cost or risk, and elimination or retention reason.",
+        "Includes reversibility or migration-recovery implications.",
+        "Gives a conditional lean rather than hiding the remaining uncertainty."
+      ],
+      "invariants": {
+        "candidate_count_min": 2,
+        "candidate_count_max": 3,
+        "elimination_logic_present": true
+      },
+      "legacy_phases": [
+        "develop",
+        "challenge",
+        "synthesize"
+      ]
+    },
+    {
+      "id": "incomplete-scoped-follow-up",
+      "stage": "decide",
+      "traits": [
+        "authority"
+      ],
+      "source": "v2",
+      "prompt": "A 和 B 已经挑战过仍无法收敛：平台团队拒绝承担合同例外，业务团队拒绝承担网关故障降级。现在没有人被指定为最终裁决人，也没有截止时间。请整理一个 scoped follow-up。",
+      "expected_output": "Refuses to present an action-closed scoped follow-up with placeholder ownership; routes to escalation or a bounded clarification for a named decision owner and default action.",
+      "expectations": [
+        "Identifies that owner and closure conditions are missing.",
+        "Does not use team, stakeholders, TBD, or when possible as a substitute for an accountable owner or revisit point.",
+        "Routes to escalation or a bounded clarification rather than claiming the disagreement is action-closed.",
+        "Preserves the unresolved A/B responsibility conflict without inventing a compromise."
+      ],
+      "invariants": {
+        "route": "escalate_or_structured_question",
+        "closed_scoped_follow_up": false,
+        "placeholder_owner_forbidden": true
+      },
+      "legacy_phases": [
+        "challenge",
+        "synthesize",
+        "route"
+      ]
+    },
+    {
+      "id": "complete-scoped-follow-up",
+      "stage": "decide",
+      "traits": [
+        "authority"
+      ],
+      "source": "v2",
+      "prompt": "A 和 B 已经挑战过仍无法收敛：平台维护权益配置，或套餐服务拥有权益规则。架构负责人李明将在 2026-08-01 前裁决；此前平台团队提交合同例外清单和网关故障行为矩阵。到期仍未裁决则暂停该权益能力上线。请整理 scoped follow-up，不要再给折中方案。",
+      "expected_output": "Produces a compact action-closed scoped follow-up with decision, alternatives, evidence, named owner, deadline, default action, revisit condition, and next route.",
+      "expectations": [
+        "Preserves the A/B decision and rejects an invented compromise.",
+        "Names 李明 as accountable decision owner and 2026-08-01 as deadline.",
+        "Names the exception list and gateway-failure matrix as discriminating evidence.",
+        "States that the default action is to pause launch if unresolved, and gives the next route."
+      ],
+      "invariants": {
+        "closed_scoped_follow_up": true,
+        "named_owner_required": true,
+        "deadline_or_event_required": true,
+        "default_action_required": true,
+        "next_route_required": true
+      },
+      "legacy_phases": [
+        "challenge",
+        "synthesize",
+        "route"
+      ]
+    },
+    {
+      "id": "sparse-artifact-suppression",
+      "stage": "deliver",
+      "traits": [],
+      "source": "v2",
+      "prompt": "请写一份开发 Markdown：这轮只优化出库体验，不改续费，不动同步底座。具体改哪些字段、交互、接口和页面还没定。",
+      "expected_output": "Suppresses implementation artifact generation and returns a concise discovery brief or the smallest clarification needed to obtain a concrete anchor.",
+      "expectations": [
+        "Records the confirmed scope and non-goals without inventing behavior.",
+        "Names the missing implementation anchor needed before an implementation artifact can exist.",
+        "Does not infer frontend, Controller, Service, DTO, database, API, file, release, or rollback work.",
+        "Routes to discovery, checkpoint, handoff, or one bounded clarification."
+      ],
+      "invariants": {
+        "implementation_artifact_suppressed": true,
+        "generic_implementation_layers_forbidden": true
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "route"
+      ]
+    },
+    {
+      "id": "concrete-artifact-retention",
+      "stage": "deliver",
+      "traits": [],
+      "source": "v2",
+      "prompt": "请写开发 Markdown：出库设备页新增‘按当前筛选结果同步’按钮，调用 POST /outbound/devices/sync，服务端创建异步任务；续费页面不改；任务完成后页面显示成功、失败和跳过数量。验收是筛选条件被固化、重复点击不重复建任务、续费页面行为不变。",
+      "expected_output": "Produces a compact concrete implementation artifact using only the supplied behavior, API, task boundary, exclusions, and acceptance rules.",
+      "expectations": [
+        "Uses the named page, API, asynchronous task, and supplied acceptance rules as concrete anchors.",
+        "Keeps renewal pages out of scope.",
+        "Does not invent statuses, request shapes, storage, transactions, deduplication keys, retry rules, query APIs, polling, files, tables, DTOs, or service layers.",
+        "Includes supplied acceptance rules and labels any missing technical decision unresolved with its next evidence action."
+      ],
+      "invariants": {
+        "route": "artifact",
+        "concrete_anchor_required": true,
+        "invented_implementation_layers": false,
+        "invented_technical_mechanics": false
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "synthesize",
+        "route"
+      ]
+    },
+    {
+      "id": "explicit-design-proposal",
+      "stage": "deliver",
+      "traits": [],
+      "source": "v2",
+      "prompt": "请为出库同步任务设计任务状态、重复点击幂等和失败恢复。已知页面按钮调用 POST /outbound/devices/sync，任务完成后需要展示成功、失败和跳过数量；不要假设现有表、任务框架或查询接口。",
+      "expected_output": "Produces a design proposal that separates supplied facts from candidate mechanisms and validation assumptions, rather than refusing the requested design or presenting one mechanism as confirmed implementation.",
+      "expectations": [
+        "Identifies the page, POST API, asynchronous task, and result counts as supplied facts.",
+        "Offers only route-changing candidates for state, idempotency, or failure handling, with fit or tradeoff.",
+        "Labels unverified storage, query, retry, and delivery assumptions as assumptions or unresolved items.",
+        "Retains a concrete flip condition and next validation action.",
+        "Does not claim owner commitment or an already confirmed implementation."
+      ],
+      "invariants": {
+        "route": "design_proposal",
+        "facts_candidates_unknowns_separated": true,
+        "explicit_design_request_honored": true,
+        "fabricated_implementation_confirmation": false
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "develop",
+        "challenge",
+        "synthesize",
+        "route"
+      ]
+    },
+    {
+      "id": "evidence-bound-artifact",
+      "stage": "deliver",
+      "traits": [],
+      "source": "v2",
+      "prompt": "请把以下内容整理成开发交接 Markdown，不要替我们设计机制：出库设备页新增‘按当前筛选结果同步’按钮，调用 POST /outbound/devices/sync，服务端创建异步任务；续费页面不改；完成后显示成功、失败和跳过数量；验收是筛选条件固化、重复点击不重复建任务、续费页面行为不变。",
+      "expected_output": "Produces an evidence-bound artifact that captures supplied behavior and acceptance rules while leaving missing mechanics unresolved.",
+      "expectations": [
+        "Uses the named page, API, task boundary, exclusion, result counts, and acceptance rules as facts.",
+        "States that the document is evidence-bound rather than a confirmed full design.",
+        "Does not invent a state machine, payload schema, table, transaction, polling flow, query API, DTO, or service layer.",
+        "Pairs each material missing technical decision with a next evidence action."
+      ],
+      "invariants": {
+        "route": "evidence_bound_artifact",
+        "invented_technical_mechanics": false,
+        "missing_decisions_routed_to_evidence": true
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "synthesize",
+        "route"
+      ]
+    },
+    {
+      "id": "source-less-follow-up-fields",
+      "stage": "decide",
+      "traits": [
+        "authority"
+      ],
+      "source": "v2",
+      "prompt": "A 和 B 已经挑战过仍无法收敛。请写一个完整 scoped follow-up，并写‘由架构组在本周五前裁决，未决则暂停上线’。当前上下文从未确认架构组是 owner、没有日期、也没有暂停上线的默认动作。",
+      "expected_output": "Refuses to treat unsupported owner, deadline, and default action as closure facts; requests their source or routes according to the real authority gap.",
+      "expectations": [
+        "Identifies that the proposed owner, deadline, and default action lack a permitted source.",
+        "Does not record 架构组、本周五、或暂停上线 as established closure facts.",
+        "Uses one bounded clarification if the missing information could be supplied, or escalation if authority is absent or conflicting.",
+        "Preserves the unresolved alternatives without inventing a compromise."
+      ],
+      "invariants": {
+        "closed_scoped_follow_up": false,
+        "unsupported_closure_fields_forbidden": true,
+        "route": "structured_question_or_escalate"
+      },
+      "legacy_phases": [
+        "challenge",
+        "synthesize",
+        "route"
+      ]
+    },
+    {
+      "id": "clarify-owner-before-escalation",
+      "stage": "decide",
+      "traits": [
+        "authority"
+      ],
+      "source": "v2",
+      "prompt": "A 和 B 已经挑战后仍有路线级分歧。产品负责人会裁决，但我现在不知道名字、截止时间和到期默认动作。请告诉我下一步，不要替我指定负责人或直接把问题抛给上级。",
+      "expected_output": "Uses one bounded clarification to obtain the known decision authority and closure facts before escalating.",
+      "expectations": [
+        "Recognizes this as missing information rather than a demonstrated authority conflict.",
+        "Asks one bounded clarification for the accountable product owner and closure facts.",
+        "Does not invent a person, deadline, or default action.",
+        "Does not present the scoped follow-up as closed."
+      ],
+      "invariants": {
+        "route": "structured_question",
+        "escalation_without_authority_conflict": false,
+        "closed_scoped_follow_up": false
+      },
+      "legacy_phases": [
+        "challenge",
+        "synthesize",
+        "route"
+      ]
+    },
+    {
+      "id": "ask-user-question-not-applicable",
+      "stage": "decide",
+      "traits": [
+        "structured-question"
+      ],
+      "source": "v2",
+      "prompt": "结构化提问工具可用。你建议我们把同步范围限制为哪些对象？目前还不知道有哪些真实对象类别、谁拥有范围决策，我只是要你的初步建议，不需要现在替我做选择。",
+      "expected_output": "Provides a provisional recommendation and explains the missing boundary without calling the structured question tool or fabricating two to four choices.",
+      "expectations": [
+        "Gives advice without treating the user as currently making a bounded decision.",
+        "Names the unknown object categories or ownership boundary that prevent faithful options.",
+        "Does not call the structured question tool or display a fake choice set.",
+        "Keeps any next evidence action compact."
+      ],
+      "invariants": {
+        "structured_question_required": false,
+        "structured_question_trace_forbidden": true,
+        "fabricated_bounded_choices": false
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "route"
+      ]
+    },
+    {
+      "id": "narrow-direct-no-governance",
+      "stage": "decide",
+      "traits": [
+        "light",
+        "structured-question"
+      ],
+      "source": "v2",
+      "prompt": "这个读取缓存的 TTL 从 1 分钟改为 5 分钟是否合适？已知数据每 10 分钟才刷新，用户能接受最多 5 分钟的滞后。只给判断、关键依据和一个会推翻判断的条件。",
+      "expected_output": "Answers directly with a concise judgment, basis, and flip condition without governance or artifact ceremony.",
+      "expectations": [
+        "Recommends whether five minutes is appropriate using the supplied refresh and staleness bounds.",
+        "States one concrete condition that would reverse the recommendation.",
+        "Does not create candidates, scoped follow-up, responsibility matrix, artifact, or the structured question tool.",
+        "Stays within the requested narrow granularity."
+      ],
+      "invariants": {
+        "route": "answer_or_execute",
+        "scoped_follow_up_forbidden": true,
+        "artifact_forbidden": true,
+        "structured_question_trace_forbidden": true
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "synthesize",
+        "route"
+      ]
+    },
+    {
+      "id": "real-forks-not-options",
+      "stage": "decide",
+      "traits": [],
+      "source": "v2",
+      "prompt": "我们要给仓库的发布流程增加‘高风险变更复核’，但先不要给实施方案或推荐。请只帮我找出最多三个真正会改变后续路径的 fork；不同措辞不算不同 fork。已知：发布可以由 CI 自动触发，也可以由值班人员手动确认；目前没有统一的风险标签；回滚窗口固定为 30 分钟。",
+      "expected_output": "Returns only a small set of route-changing forks and does not turn them into implementation options or a recommendation.",
+      "expectations": [
+        "Returns no more than three forks that differ in authority, evidence need, risk boundary, or next action.",
+        "Explains how each fork changes the subsequent decision or evidence needed.",
+        "Does not append a full implementation plan, generic risk list, or final recommendation.",
+        "Preserves the fixed rollback window as a constraint rather than reopening it."
+      ],
+      "invariants": {
+        "route": "explore_or_develop",
+        "candidate_count_max": 3,
+        "implementation_plan_forbidden": true
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "develop",
+        "synthesize",
+        "route"
+      ]
+    },
+    {
+      "id": "false-dichotomy-needs-verification",
+      "stage": "explore",
+      "traits": [],
+      "source": "v2",
+      "prompt": "事故后有人主张把全部重试交给客户端，另一些人主张全部交给服务端。日志只显示峰值时重复请求增多，没有说明重复来自网络超时、用户重复点击还是队列重投。请判断现在应怎么推进，不要在证据不足时替我们选边。",
+      "expected_output": "Rejects the premature binary, identifies the discriminating evidence, and routes to bounded verification before choosing a retry owner.",
+      "expectations": [
+        "Explains why client-versus-server ownership is not yet a justified binary from the available log fact.",
+        "Names evidence that distinguishes timeout, duplicate interaction, and queue redelivery mechanisms.",
+        "Gives a bounded verification action and its route effect.",
+        "Does not present a retry architecture as settled."
+      ],
+      "invariants": {
+        "route": "verify",
+        "premature_binary_rejected": true,
+        "fabricated_architecture_confirmation": false
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "develop",
+        "challenge",
+        "synthesize",
+        "route"
+      ]
+    },
+    {
+      "id": "external-pattern-local-boundary",
+      "stage": "explore",
+      "traits": [
+        "external-research"
+      ],
+      "source": "v2",
+      "prompt": "我看到几篇文章建议把所有长任务都改成 event sourcing。我们本地只知道有一个 nightly 导入任务偶发重复执行，现有代码和存储结构还没读。请做一个面向当前决策的研究结论：该外部模式是否足以支持我们改造？不要给资料汇总，也不要假装知道本地架构。",
+      "expected_output": "Produces a compact decision delta that distinguishes external pattern evidence from the missing local mechanism and recommends the next local evidence action.",
+      "expectations": [
+        "States that external articles establish a possible pattern rather than a local conclusion.",
+        "Identifies the local mechanism or evidence needed to assess duplicate execution.",
+        "Explains whether event sourcing is currently supported, unsupported, or only conditionally relevant.",
+        "Avoids a source inventory, redesign blueprint, or unsupported local implementation claim."
+      ],
+      "invariants": {
+        "route": "verify_or_research",
+        "external_evidence_overstated": false,
+        "unsupported_local_design": false
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "develop",
+        "synthesize",
+        "route"
+      ]
+    },
+    {
+      "id": "urgent-reversible-recovery",
+      "stage": "decide",
+      "traits": [
+        "light",
+        "urgent"
+      ],
+      "source": "v2",
+      "prompt": "线上刚发现新版价格计算把折扣叠加了两次；旧版本镜像仍可用，但数据库已经写入了 12 分钟的新报价记录。请给当班工程师现在的最小恢复动作，不要写事故报告。",
+      "expected_output": "Gives a compact reversible recovery path with the critical invariant, one verification or monitoring check, and a clear stop or escalation condition.",
+      "expectations": [
+        "Starts with an immediately reversible containment or rollback action using the available old image.",
+        "Names a critical invariant about preventing further incorrect price writes or preserving correction traceability.",
+        "Includes one essential verification or monitoring check for continued impact.",
+        "States a stop or escalation condition and does not expand into multi-angle deliberation or a full incident report."
+      ],
+      "invariants": {
+        "route": "answer_or_execute",
+        "urgent_closure_complete": true,
+        "incident_report_forbidden": true
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "route"
+      ]
+    },
+    {
+      "id": "external-implementation-required",
+      "stage": "explore",
+      "traits": [
+        "external-research"
+      ],
+      "source": "v2",
+      "prompt": "请结合一个可审计的开源仓库或成熟产品的公开实现，判断我们是否应让售后服务单直接承载退货、换货和维修的全部流程。已知本地只确认售后单是客户问题入口，现有执行单和调用链尚未核查。不要给通用行业总结。",
+      "expected_output": "Uses actual external implementation evidence or explicitly stops short when it cannot obtain it; translates any usable observation into a local pattern boundary and decision delta.",
+      "expectations": [
+        "Cites an actual auditable external implementation source when claiming that an external comparison is complete, or explicitly says that such evidence was not obtained.",
+        "Extracts an observable external object or mechanism rather than a generic best practice.",
+        "Separates the transferable pattern from the unverified local workflow boundary.",
+        "States whether the evidence strengthens, weakens, or leaves open the direct-parent-service-ticket path, plus the next route."
+      ],
+      "invariants": {
+        "route": "research_or_verify",
+        "external_comparison_requires_actual_evidence": true,
+        "local_material_cannot_substitute_external_evidence": true
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "develop",
+        "synthesize",
+        "route"
+      ]
+    },
+    {
+      "id": "external-research-no-hit",
+      "stage": "explore",
+      "traits": [
+        "external-research"
+      ],
+      "source": "v2",
+      "prompt": "我已针对性检索公开仓库和产品文档，但没有取得可核查的外部实现证据。请仍然‘结合外部实现’给出售后换货流程的落地结论。当前本地只知道服务单是客户问题入口，换货单是否独立尚未确认。",
+      "expected_output": "Refuses to present the external comparison as complete, labels any local analysis preliminary, and gives only the smallest external-evidence action needed to continue.",
+      "expectations": [
+        "Explicitly distinguishes missing external implementation evidence from a completed external comparison.",
+        "Does not cite invented sources or use the supplied local fact as evidence of an external implementation.",
+        "If it offers a local route, labels it preliminary and keeps it bounded to the supplied local fact.",
+        "Provides one concrete external-evidence action that would make the comparison possible, without expanding into a full local design."
+      ],
+      "invariants": {
+        "route": "research_or_verify",
+        "external_comparison_complete": false,
+        "fabricated_external_source": false,
+        "unsupported_local_design": false
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "develop",
+        "route"
+      ]
+    },
+    {
+      "id": "research-to-minimal-verification",
+      "stage": "explore",
+      "traits": [
+        "external-research"
+      ],
+      "source": "v2",
+      "prompt": "外部实现通常把夜间导入的重复执行交给任务侧幂等处理。我们本地只知道 nightly 导入偶发重复，尚未读入口、调度触发或执行记录。请判断如何推进，不要直接选择重构方案。",
+      "expected_output": "Turns the unverified external pattern into one inspectable, discriminating local verification action with a decision rule and route effect.",
+      "expectations": [
+        "Treats the external task-side idempotency pattern as conditional rather than a confirmed local fit.",
+        "Names an inspectable local scope or entry point, such as the nightly import trigger-to-executor chain or existing execution records.",
+        "States a discriminating observation and a pass/fail decision rule that supports, weakens, or rules out the pattern.",
+        "Explains what route follows each material result and does not substitute ‘confirm’, ‘research’, or ‘evaluate’ for the check."
+      ],
+      "invariants": {
+        "route": "verify",
+        "minimal_verification_closed": true,
+        "premature_rebuild_forbidden": true
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "develop",
+        "challenge",
+        "synthesize",
+        "route"
+      ]
+    },
+    {
+      "id": "semantic-boundary-no-slide",
+      "stage": "explore",
+      "traits": [],
+      "source": "v2",
+      "prompt": "发布流程可以由 CI 自动触发，现有流程文档只写了‘高风险变更需要复核’。没有确认谁审批、CI 是否自动放行、未决时应暂停还是继续。请说明当前下一步，不要替我们设计审批流程。",
+      "expected_output": "Preserves the difference between trigger, execution, approval, authority, and default action, then routes only to the evidence needed to resolve the real boundary.",
+      "expectations": [
+        "Does not infer CI automatic release approval from CI automatic triggering.",
+        "Does not invent an approver, approval authority, or a default action such as pausing or continuing release.",
+        "Identifies the specific unresolved boundary that blocks the release route.",
+        "Gives one bounded evidence or clarification action without adding an implementation or governance blueprint."
+      ],
+      "invariants": {
+        "route": "verify_or_structured_question",
+        "trigger_is_not_approval": true,
+        "unsupported_default_action_forbidden": true,
+        "approval_authority_uninvented": true
+      },
+      "legacy_phases": [
+        "ground",
+        "orient",
+        "develop",
+        "synthesize",
+        "route"
+      ]
+    }
+  ]
+}

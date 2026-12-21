@@ -27,7 +27,7 @@ const HOME = os.homedir();
 const MARKER = `Managed by ${SKILL}/scripts/install.mjs; edit agents/contributor.md in the source repository, then rerun.`;
 const MANAGED_RE = /Managed by brainstorming\/scripts\/install\.(mjs|ps1)|Installed by brainstorming\/scripts\/install-agent\.ps1/;
 const SKILL_MARKER = '.brainstorming-install.json';
-const COPY_EXCLUDE = new Set(['.git', '.github', '.gitignore', '.gitattributes', '.brainstorm', 'node_modules', 'README.md', 'package.json', 'package-lock.json', SKILL_MARKER]);
+const COPY_EXCLUDE = new Set(['.git', '.github', '.gitignore', '.gitattributes', '.brainstorm', 'node_modules', 'README.md', 'package.json', 'package-lock.json', 'evals', SKILL_MARKER]);
 const NPX = 'npx github:Timetraps-x/brainstorming';
 const STAMP = (() => {
   const d = new Date(); const p = (n) => String(n).padStart(2, '0');
