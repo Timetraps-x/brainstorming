@@ -38,10 +38,9 @@ npx github:Timetraps-x/brainstorming --help
 
 ## Update
 
-Run the same command again. npx may reuse a cached copy; add `--yes` and clear the cache entry if an update does not appear, or pin a ref:
+Run the same command again; `github:` resolves to the latest commit on `main`. Pin a tag or commit when you need a fixed version:
 
 ```bash
-npx github:Timetraps-x/brainstorming#main
 npx github:Timetraps-x/brainstorming#v1.1.0
 ```
 
