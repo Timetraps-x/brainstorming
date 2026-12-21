@@ -2,8 +2,10 @@
 // Deploy the brainstorming skill and its read-only contributor agent to
 // Claude Code, Codex and Antigravity from this single source repository.
 //
-//   npx github:Timetraps-x/brainstorming [install|status|uninstall] [--hosts claude,codex,antigravity] [--dry-run]
-//   node scripts/install.mjs ...            (from a local clone)
+//   npx github:Timetraps-x/brainstorming init        choose hosts (interactive), save the choice, install
+//   npx github:Timetraps-x/brainstorming [install]   install into the saved (or detected) hosts
+//   npx github:Timetraps-x/brainstorming status | uninstall
+//   node scripts/install.mjs ...                     (from a local clone)
 //
 // Requires Node.js 18+. Safe to rerun; only files created by this installer are
 // overwritten or removed, an unmanaged existing skill is archived, never deleted,
@@ -14,6 +16,7 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 
 const SKILL = 'brainstorming';
@@ -45,37 +48,66 @@ P.agyManifest = path.join(P.agyPlugin, 'plugin.json');
 P.agyAgent = path.join(P.agyPlugin, 'agents', `${AGENT}.md`);
 P.agyBundledSkill = path.join(P.agyPlugin, 'skills', SKILL);
 
+const CONFIG = path.join(process.env.XDG_CONFIG_HOME || path.join(HOME, '.config'), 'brainstorming-skill', 'config.json');
+const HOST_INFO = {
+  claude: { label: 'Claude Code', home: claudeHome },
+  codex: { label: 'Codex', home: codexHome },
+  antigravity: { label: 'Antigravity', home: path.join(HOME, '.gemini') },
+};
+const detectHosts = () => ALL_HOSTS.filter((h) => fs.existsSync(HOST_INFO[h].home));
+const tilde = (p) => (p.toLowerCase().startsWith(HOME.toLowerCase()) ? `~${p.slice(HOME.length)}` : p);
+
+function loadConfig() {
+  try {
+    const c = JSON.parse(fs.readFileSync(CONFIG, 'utf8'));
+    const hosts = Array.isArray(c.hosts) ? c.hosts.filter((h) => ALL_HOSTS.includes(h)) : [];
+    return hosts.length ? { ...c, hosts } : null;
+  } catch { return null; }
+}
+
 // ---------- arguments ----------
 const argv = process.argv.slice(2);
 let command = 'install';
-let hosts = [...ALL_HOSTS];
+let explicitHosts = null;
 let dryRun = false;
+let assumeYes = false;
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
-  if (['install', 'status', 'uninstall'].includes(a)) command = a;
+  if (['init', 'install', 'status', 'uninstall'].includes(a)) command = a;
   else if (a === '--dry-run' || a === '-n') dryRun = true;
+  else if (a === '--yes' || a === '-y') assumeYes = true;
   else if (a === '--hosts' || a.startsWith('--hosts=')) {
     const v = a.includes('=') ? a.split('=')[1] : argv[++i];
-    hosts = String(v || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
-    const bad = hosts.filter((h) => !ALL_HOSTS.includes(h));
-    if (!hosts.length || bad.length) fail(`--hosts accepts ${ALL_HOSTS.join(', ')}; got "${v}"`);
+    explicitHosts = String(v || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+    const bad = explicitHosts.filter((h) => !ALL_HOSTS.includes(h));
+    if (!explicitHosts.length || bad.length) fail(`--hosts accepts ${ALL_HOSTS.join(', ')}; got "${v}"`);
   } else if (a === '--help' || a === '-h') { usage(); process.exit(0); }
   else if (a === '--version' || a === '-v') { console.log(readVersion()); process.exit(0); }
   else fail(`Unknown argument: ${a}`);
 }
 
 function usage() {
-  console.log(`Usage: ${NPX} [install|status|uninstall] [--hosts ${ALL_HOSTS.join(',')}] [--dry-run]
+  console.log(`Usage: ${NPX} <command> [--hosts ${ALL_HOSTS.join(',')}] [--dry-run] [--yes]
        node scripts/install.mjs ...   (from a local clone)
 
-  install    Deploy the skill and contributor agent (default)
+Commands:
+  init       Choose the hosts to use (interactive), save the choice, then install.
+             Hosts you deselect are cleaned up. --hosts or --yes skip the prompt.
+  install    Install into the hosts saved by init (default command).
+             Without a saved choice, installs into every detected host.
   status     Show what is installed and whether it matches this source
   uninstall  Remove files created by this installer (archives are kept)
 
+Options:
+  --hosts    Comma-separated hosts; overrides the saved choice for this run
+  --dry-run  Show what would change without changing anything
+  --yes      With init: accept the detected hosts without prompting
+
+Saved choice: ${tilde(CONFIG)}
 Targets:
-  Claude Code  ${P.claudeSkill}  +  ${P.claudeAgent}
-  Codex        ${P.sharedSkill}  +  ${P.codexAgent}
-  Antigravity  ${P.sharedSkill}  +  ${P.agyAgent}`);
+  Claude Code  ${tilde(P.claudeSkill)}  +  ${tilde(P.claudeAgent)}
+  Codex        ${tilde(P.sharedSkill)}  +  ${tilde(P.codexAgent)}
+  Antigravity  ${tilde(P.sharedSkill)}  +  ${tilde(P.agyAgent)}`);
 }
 
 function fail(msg) { console.error(`error: ${msg}`); process.exit(1); }
@@ -235,18 +267,15 @@ function fileStatus(host, item, p, expected) {
 }
 
 // ---------- commands ----------
-if (!fs.existsSync(path.join(SOURCE, 'SKILL.md'))) fail(`SKILL.md not found under ${SOURCE}`);
-const role = readRole();
-const gen = generated(role);
-const usesShared = hosts.includes('codex') || hosts.includes('antigravity');
-const sharedLabel = hosts.filter((h) => h !== 'claude').join('+');
+const notes = [];
+const sharedLabelFor = (hosts) => hosts.filter((h) => h !== 'claude').join('+');
 
-if (command === 'install') {
+function runInstall(hosts, gen) {
   if (hosts.includes('claude')) {
     deploySkill('claude', P.claudeSkill);
     writeManaged('claude', 'contributor agent', P.claudeAgent, gen.claude);
   }
-  if (usesShared) deploySkill(sharedLabel, P.sharedSkill);
+  if (hosts.includes('codex') || hosts.includes('antigravity')) deploySkill(sharedLabelFor(hosts), P.sharedSkill);
   if (hosts.includes('codex')) writeManaged('codex', 'contributor agent', P.codexAgent, gen.codex);
   if (hosts.includes('antigravity')) {
     if (fs.existsSync(P.agyManifest) && read(P.agyManifest) === gen.manifest) report('antigravity', 'plugin manifest', 'unchanged', P.agyManifest);
@@ -259,21 +288,26 @@ if (command === 'install') {
     archive('antigravity', 'bundled skill copy', P.agyBundledSkill, 'agy-plugin-skill');
     removeEmptyDirs(path.join(P.agyPlugin, 'skills'));
   }
-} else if (command === 'status') {
+}
+
+function runStatus(hosts, gen) {
   if (hosts.includes('claude')) { skillStatus('claude', P.claudeSkill); fileStatus('claude', 'contributor agent', P.claudeAgent, gen.claude); }
-  if (usesShared) skillStatus(sharedLabel, P.sharedSkill);
+  if (hosts.includes('codex') || hosts.includes('antigravity')) skillStatus(sharedLabelFor(hosts), P.sharedSkill);
   if (hosts.includes('codex')) fileStatus('codex', 'contributor agent', P.codexAgent, gen.codex);
   if (hosts.includes('antigravity')) {
     fileStatus('antigravity', 'contributor agent', P.agyAgent, gen.antigravity);
     if (fs.existsSync(P.agyBundledSkill)) report('antigravity', 'bundled skill copy', 'present (duplicate; rerun install)', P.agyBundledSkill);
   }
-} else if (command === 'uninstall') {
+}
+
+// `keepFor`: hosts that remain in use; Codex and Antigravity share one skill copy.
+function runUninstall(hosts, keepFor) {
   if (hosts.includes('claude')) { removeManagedSkill('claude', P.claudeSkill); removeManagedFile('claude', 'contributor agent', P.claudeAgent); }
-  if (usesShared) {
-    // Codex and Antigravity share one copy; keep it while either host remains installed.
-    const keepShared = !(hosts.includes('codex') && hosts.includes('antigravity'));
-    if (keepShared) report(sharedLabel, 'skill', 'kept (shared with the other host)', P.sharedSkill);
-    else removeManagedSkill(sharedLabel, P.sharedSkill);
+  if (hosts.includes('codex') || hosts.includes('antigravity')) {
+    const label = sharedLabelFor(hosts);
+    const stillUsed = ['codex', 'antigravity'].filter((h) => keepFor.includes(h));
+    if (stillUsed.length) report(label, 'skill', `kept (still used by ${stillUsed.join(', ')})`, P.sharedSkill);
+    else removeManagedSkill(label, P.sharedSkill);
   }
   if (hosts.includes('codex')) removeManagedFile('codex', 'contributor agent', P.codexAgent);
   if (hosts.includes('antigravity')) {
@@ -286,10 +320,112 @@ if (command === 'install') {
   }
 }
 
+function saveConfig(hosts) {
+  if (!hosts.length) {
+    if (fs.existsSync(CONFIG)) { if (!dryRun) fs.rmSync(CONFIG); report('config', 'saved hosts', act('removed'), CONFIG); }
+    return;
+  }
+  if (!dryRun) {
+    fs.mkdirSync(path.dirname(CONFIG), { recursive: true });
+    fs.writeFileSync(CONFIG, JSON.stringify({ hosts, version: readVersion(), updated_at: new Date().toISOString() }, null, 2) + '\n');
+  }
+  report('config', `saved hosts: ${hosts.join(', ')}`, act('saved'), CONFIG);
+}
+
+// Line reader that also works with piped input: lines that arrive before a prompt are queued.
+function lineReader() {
+  const rl = createInterface({ input: process.stdin, terminal: false });
+  const queue = [];
+  const waiters = [];
+  let closed = false;
+  rl.on('line', (line) => { const w = waiters.shift(); if (w) w(line); else queue.push(line); });
+  rl.on('close', () => { closed = true; while (waiters.length) waiters.shift()(null); });
+  return {
+    ask(prompt) {
+      process.stdout.write(prompt);
+      if (queue.length) return Promise.resolve(queue.shift());
+      if (closed) return Promise.resolve(null);
+      return new Promise((resolve) => waiters.push(resolve));
+    },
+    close() { rl.close(); },
+  };
+}
+
+async function promptHosts(preselected, detected) {
+  const selected = new Set(preselected);
+  const input = lineReader();
+  try {
+    for (;;) {
+      console.log('\nSelect the hosts to install brainstorming into:');
+      ALL_HOSTS.forEach((h, i) => {
+        const found = detected.includes(h) ? `detected: ${tilde(HOST_INFO[h].home)}` : 'not detected';
+        console.log(`  [${selected.has(h) ? 'x' : ' '}] ${i + 1}. ${HOST_INFO[h].label.padEnd(12)} (${found})`);
+      });
+      const line = await input.ask('Toggle with numbers (e.g. "1 3"), "a" for all, Enter to confirm, "q" to cancel: ');
+      if (line === null) { console.log(''); fail('No input available; pass --hosts or --yes to run init non-interactively.'); }
+      const answer = line.trim().toLowerCase();
+      if (answer === '') {
+        if (selected.size) return ALL_HOSTS.filter((h) => selected.has(h));
+        console.log('Select at least one host.');
+      } else if (answer === 'q') {
+        console.log('Cancelled; nothing changed.');
+        process.exit(0);
+      } else if (answer === 'a') {
+        ALL_HOSTS.forEach((h) => selected.add(h));
+      } else {
+        for (const token of answer.split(/[\s,]+/)) {
+          const h = ALL_HOSTS[Number(token) - 1];
+          if (!h) { console.log(`Ignored "${token}".`); continue; }
+          if (selected.has(h)) selected.delete(h); else selected.add(h);
+        }
+      }
+    }
+  } finally { input.close(); }
+}
+
+if (!fs.existsSync(path.join(SOURCE, 'SKILL.md'))) fail(`SKILL.md not found under ${SOURCE}`);
+const gen = generated(readRole());
+const saved = loadConfig();
+const detected = detectHosts();
+
+if (command === 'init') {
+  let selected;
+  if (explicitHosts) selected = explicitHosts;
+  else if (assumeYes) {
+    if (!detected.length) fail('No hosts detected; pass --hosts.');
+    selected = detected;
+  } else selected = await promptHosts(saved ? saved.hosts : detected, detected);
+  const dropped = (saved ? saved.hosts : []).filter((h) => !selected.includes(h));
+  notes.push(`Hosts: ${selected.map((h) => HOST_INFO[h].label).join(', ')}${dropped.length ? `; removing ${dropped.map((h) => HOST_INFO[h].label).join(', ')}` : ''}`);
+  saveConfig(selected);
+  runInstall(selected, gen);
+  if (dropped.length) runUninstall(dropped, selected);
+} else if (command === 'install') {
+  let hosts;
+  if (explicitHosts) { hosts = explicitHosts; notes.push('Hosts: from --hosts'); }
+  else if (saved) { hosts = saved.hosts; notes.push(`Hosts: ${hosts.join(', ')} (saved by init in ${tilde(CONFIG)})`); }
+  else {
+    hosts = detected;
+    if (!hosts.length) fail(`No hosts detected. Run "${NPX} init" or pass --hosts.`);
+    notes.push(`Hosts: ${hosts.join(', ')} (detected; run "${NPX} init" to choose and save)`);
+  }
+  runInstall(hosts, gen);
+} else if (command === 'status') {
+  notes.push(saved ? `Saved hosts: ${saved.hosts.join(', ')} (${tilde(CONFIG)})` : `Saved hosts: none (run "${NPX} init")`);
+  notes.push(`Detected hosts: ${detected.join(', ') || 'none'}`);
+  runStatus(explicitHosts || ALL_HOSTS, gen);
+} else if (command === 'uninstall') {
+  const hosts = explicitHosts || ALL_HOSTS;
+  const remaining = (saved ? saved.hosts : ALL_HOSTS).filter((h) => !hosts.includes(h));
+  runUninstall(hosts, explicitHosts ? ALL_HOSTS.filter((h) => !hosts.includes(h)) : []);
+  if (saved || !explicitHosts) saveConfig(saved ? remaining : []);
+}
+
 // ---------- output ----------
 const w = (k) => Math.max(k.length, ...rows.map((r) => r[k].length));
 const [wh, wi, ws] = [w('host'), w('item'), w('status')];
-console.log(`brainstorming-skill ${readVersion()} — ${command}${dryRun ? ' (dry run)' : ''} from ${SOURCE}${gitCommit() ? ` @ ${gitCommit()}` : ''}\n`);
-console.log(`${'host'.padEnd(wh)}  ${'item'.padEnd(wi)}  ${'status'.padEnd(ws)}  path`);
+console.log(`\nbrainstorming-skill ${readVersion()} — ${command}${dryRun ? ' (dry run)' : ''} from ${SOURCE}${gitCommit() ? ` @ ${gitCommit()}` : ''}`);
+for (const n of notes) console.log(n);
+console.log(`\n${'host'.padEnd(wh)}  ${'item'.padEnd(wi)}  ${'status'.padEnd(ws)}  path`);
 for (const r of rows) console.log(`${r.host.padEnd(wh)}  ${r.item.padEnd(wi)}  ${r.status.padEnd(ws)}  ${r.path}`);
-if (command === 'install' && !dryRun) console.log('\nStart a fresh session in each host to confirm the skill and the brainstorming-contributor agent are discovered.');
+if ((command === 'install' || command === 'init') && !dryRun) console.log('\nStart a fresh session in each host to confirm the skill and the brainstorming-contributor agent are discovered.');

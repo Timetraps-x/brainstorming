@@ -19,36 +19,52 @@ The skill text names capabilities only; [references/hosts.md](references/hosts.m
 
 ## Install
 
-One command, any OS:
+First time: choose your hosts once with `init`.
+
+```bash
+npx github:Timetraps-x/brainstorming init
+```
+
+```text
+Select the hosts to install brainstorming into:
+  [x] 1. Claude Code  (detected: ~/.claude)
+  [x] 2. Codex        (detected: ~/.codex)
+  [x] 3. Antigravity  (detected: ~/.gemini)
+Toggle with numbers (e.g. "1 3"), "a" for all, Enter to confirm, "q" to cancel:
+```
+
+`init` saves the choice to `~/.config/brainstorming-skill/config.json` and installs into those hosts. Run `init` again at any time to change the selection; hosts you deselect are cleaned up. Non-interactive: `init --hosts claude,codex` or `init --yes` (accept the detected hosts).
+
+Afterwards `install` (the default command) just installs into the saved hosts:
 
 ```bash
 npx github:Timetraps-x/brainstorming
 ```
 
-That installs the skill and the contributor subagent into Claude Code, Codex and Antigravity. Then start a fresh session in each host and check that `brainstorming` appears once and `brainstorming-contributor` can be invoked.
+Without a saved choice, `install` uses every detected host. Start a fresh session in each host and check that `brainstorming` appears once and `brainstorming-contributor` can be invoked.
 
-Options:
+Other commands:
 
 ```bash
-npx github:Timetraps-x/brainstorming --hosts codex,antigravity   # only some hosts
-npx github:Timetraps-x/brainstorming --dry-run                   # preview, change nothing
-npx github:Timetraps-x/brainstorming status                      # what is installed and up to date
+npx github:Timetraps-x/brainstorming --hosts codex   # this run only, ignores the saved choice
+npx github:Timetraps-x/brainstorming --dry-run       # preview, change nothing
+npx github:Timetraps-x/brainstorming status          # saved/detected hosts, what is installed and up to date
 npx github:Timetraps-x/brainstorming --help
 ```
 
 ## Update
 
-Run the same command again; `github:` resolves to the latest commit on `main`. Pin a tag or commit when you need a fixed version:
+Run `npx github:Timetraps-x/brainstorming` again; `github:` resolves to the latest commit on `main`. Pin a tag or commit when you need a fixed version:
 
 ```bash
-npx github:Timetraps-x/brainstorming#v1.1.0
+npx github:Timetraps-x/brainstorming#v1.2.0
 ```
 
 ## Uninstall
 
 ```bash
-npx github:Timetraps-x/brainstorming uninstall
-npx github:Timetraps-x/brainstorming uninstall --hosts claude
+npx github:Timetraps-x/brainstorming uninstall                  # everything, including the saved choice
+npx github:Timetraps-x/brainstorming uninstall --hosts claude   # one host; also removed from the saved choice
 ```
 
 Uninstall removes only files the installer created. Archives are kept.
@@ -92,12 +108,13 @@ package.json                npx/npm metadata (not copied into hosts)
 ## 中文快速开始
 
 ```bash
-npx github:Timetraps-x/brainstorming              # 一条命令安装到 Claude Code、Codex、Antigravity
-npx github:Timetraps-x/brainstorming status       # 查看安装和同步状态
+npx github:Timetraps-x/brainstorming init         # 首次：交互式选择宿主（Claude Code / Codex / Antigravity），保存并安装
+npx github:Timetraps-x/brainstorming              # 之后：按保存的选择安装 / 更新
+npx github:Timetraps-x/brainstorming status       # 查看已选宿主、安装和同步状态
 npx github:Timetraps-x/brainstorming uninstall    # 卸载
 ```
 
-更新：再执行一次安装命令即可（可以用 `#main` 或 `#v1.1.0` 指定版本）。
+想换宿主就重新执行 `init`，取消勾选的宿主会被自动清理。需要固定版本时用 `#v1.2.0`。
 
 ## License
 
